@@ -24,11 +24,13 @@ export const GLOBAL_KEYS = ['updateChecks', 'autoUpdate', 'agentGlobalSettings',
 mkdirSync(DATA, {recursive: true});
 if (existsSync(join(ROOT, '.env'))) process.loadEnvFile(join(ROOT, '.env'));
 
+// A guest override selects a complete CLI configuration. Never mix providers' binaries or models.
+const agentKey = GUEST && process.env.GUEST_AGENT ? 'GUEST_AGENT' : 'AGENT';
 export const env = {
   token: process.env.TELEGRAM_BOT_TOKEN,
-  agent: process.env.AGENT || 'claude',
-  agentBin: process.env.AGENT_BIN || '',
-  agentModel: process.env.AGENT_MODEL || '',
+  agent: process.env[agentKey] || 'claude',
+  agentBin: process.env[agentKey + '_BIN'] || '',
+  agentModel: process.env[agentKey + '_MODEL'] || '',
   // Secret in the t.me/<bot>?start=<code> link that makes its opener the owner.
   ownerCode: process.env.OWNER_CODE || '',
   // A session is rotated (after a handoff note) between iterations: past the soft token
